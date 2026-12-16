@@ -1,0 +1,40 @@
+HOLO Carwash - HƯỚNG DẪN NHANH (bản chạy trên máy Windows)
+==========================================================
+
+1. KHỞI ĐỘNG
+   - Bấm biểu tượng "HOLO Carwash" trên màn hình. Cửa sổ ứng dụng tự mở.
+   - Biểu tượng nhỏ ở khay hệ thống (góc phải thanh tác vụ): bấm đúp để mở lại
+     cửa sổ; chuột phải để Sao lưu ngay / Mở thư mục dữ liệu / Thoát.
+   - Muốn dùng Chrome: chuột phải biểu tượng khay > Mở bằng trình duyệt (hoặc
+     Sao chép địa chỉ rồi dán vào trình duyệt). Chỉ mở được trên chính máy này;
+     điện thoại, máy tính bảng trong tiệm cùng dùng thì bật truy cập qua Wi-Fi
+     (mạng LAN), hoặc cài bản máy chủ (VPS), xem docs/04-cai-dat-vps.md.
+   - Lần đầu: tạo tài khoản chủ tiệm.
+
+2. BẮT ĐẦU
+   - Cài đặt > Tiệm: tên tiệm, địa chỉ, số điện thoại, tài khoản ngân hàng
+     (VietQR), quy tắc hàng chờ.
+   - Cài đặt > Gói dịch vụ, khoang rửa: giá theo loại xe, thời gian, hoa hồng;
+     khai các khoang / cầu rửa.
+   - Nhân viên: thêm thợ rửa, tài khoản cho quản lý, thu ngân.
+
+3. MỘT NGÀY Ở TIỆM
+   - Hàng chờ xe > Thợ trong ca: bấm Vào ca khi thợ đến.
+   - Xe đến: Nhận xe > gõ biển số > loại xe > gói > chụp ảnh > Nhận xe (in
+     biên nhận cho khách).
+   - Đến lượt: Bắt đầu > chọn khoang, nhóm thợ. Rửa xong: Xong rửa > Đạt
+     (hoặc Làm lại, ghi lý do).
+   - Gọi khách > Giao xe: thu tiền hoặc trừ thẻ rửa, in hóa đơn.
+   - Cuối ca: Thu chi > Kiểm két.
+   - Màn hình TV: mở địa chỉ /board trên TV hoặc máy tính bảng.
+
+4. DỮ LIỆU & SAO LƯU
+   - Dữ liệu nằm ở %LOCALAPPDATA%\CarwashHoloAI\data (bản portable: thư mục
+     data cạnh CarwashHoloAI.exe).
+   - Tự sao lưu mỗi ngày và mỗi lần thoát, vào thư mục data\backups.
+   - Khi chuyển sang máy khác: chép nguyên thư mục data (gồm cả file secret.key).
+
+5. GỠ CÀI ĐẶT
+   - Bộ cài hỏi có xóa dữ liệu không. Chọn Không nếu sẽ cài lại.
+
+Mã nguồn và giấy phép: GPL-3.0-or-later, xem LICENSE.txt và README.
