@@ -446,7 +446,7 @@ function ReceiveDialog({ onClose, waitMinutes }: { onClose: () => void; waitMinu
                     disabled={p === null}
                     onClick={() => add(s)}
                     className={cx(
-                      'relative min-h-14 rounded-lg border-2 px-3 py-1.5 text-left',
+                      'relative min-h-14 rounded-lg border-2 py-1.5 pl-3 pr-8 text-left',
                       p === null ? 'cursor-not-allowed border-slate-100 bg-slate-50 opacity-50' : n ? 'border-brand-500 bg-brand-50' : 'border-slate-200 bg-white hover:border-brand-300',
                     )}
                   >
