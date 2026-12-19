@@ -45,7 +45,7 @@ function List() {
   const d = list.data;
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end gap-2">
+      <div data-tour="tickets-filters" className="mb-4 flex flex-wrap items-end gap-2">
         <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40!" />
         <span className="pb-2 text-slate-400">→</span>
         <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40!" />
@@ -74,6 +74,7 @@ function List() {
       {!d ? (
         <Loading />
       ) : (
+        <div data-tour="tickets-list">
         <Card>
           <div className="mb-3 text-sm text-slate-600">{t('{n} phiếu · {m} xe đã giao · doanh thu {r}', { n: d.tickets.length, m: d.count, r: fmtVnd(d.revenue) })}</div>
           {d.tickets.length === 0 ? (
@@ -121,6 +122,7 @@ function List() {
             </div>
           )}
         </Card>
+        </div>
       )}
     </>
   );

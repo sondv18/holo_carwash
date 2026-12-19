@@ -8,6 +8,7 @@ import { t } from '../lib/i18n.ts';
 import { useApp } from '../lib/store.ts';
 import { Card, PageHeader } from '../components/ui.tsx';
 import { ReportSection } from './Reports.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 
 export default function Dashboard() {
   const me = useApp((s) => s.me)!;
@@ -23,6 +24,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <PageHeader title={shop.data?.name ?? 'HOLO Carwash'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
+      <OnboardingChecklist />
       <div className="grid gap-3 sm:grid-cols-3 print:hidden">
         {links.map((l) => (
           <Link

@@ -54,15 +54,15 @@ export default function Queue() {
         subtitle={d ? t('{n} xe trong tiệm · xe mới chờ khoảng {m} phút', { n: all.length, m: d.waitMinutes }) : undefined}
         actions={
           <>
-            <div className="relative">
+            <div data-tour="queue-search" className="relative">
               <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <Input value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} placeholder={t('Tìm biển số…')} className="h-10 w-44! pl-8" />
             </div>
-            <Link to="/board" target="_blank" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+            <Link data-tour="queue-tv" to="/board" target="_blank" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">
               <MonitorPlay size={16} /> {t('Màn hình TV')}
             </Link>
             {can('ticket.create') && (
-              <Button onClick={() => setReceiving(true)} className="h-12 px-6 text-base">
+              <Button data-tour="queue-receive" onClick={() => setReceiving(true)} className="h-12 px-6 text-base">
                 <Plus size={18} /> {t('Nhận xe')}
               </Button>
             )}
@@ -74,8 +74,10 @@ export default function Queue() {
       ) : (
         <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">
-            <BayStrip d={d} />
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div data-tour="queue-bays">
+              <BayStrip d={d} />
+            </div>
+            <div data-tour="queue-lanes" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <Lane title={t('Chờ rửa')} color="slate" list={d.waiting.filter(match)} now={now} />
               <Lane title={t('Đang làm')} color="blue" list={d.washing.filter(match)} now={now} />
               <Lane title={t('Kiểm tra')} color="violet" list={d.checking.filter(match)} now={now} />
@@ -83,7 +85,7 @@ export default function Queue() {
             </div>
             <Delivered list={d.deliveredToday.filter(match)} />
           </div>
-          <div className="2xl:sticky 2xl:top-0">
+          <div data-tour="queue-staff" className="2xl:sticky 2xl:top-0">
             <RotationPanel compact />
           </div>
         </div>

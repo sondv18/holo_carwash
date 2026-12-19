@@ -11,6 +11,7 @@ import { Toasts } from './components/Toasts.tsx';
 import { LoginPage } from './pages/Login.tsx';
 import { useLive } from './lib/live.ts';
 import { SetupPage } from './pages/Setup.tsx';
+import { OnboardingProvider } from './onboarding/index.ts';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.tsx'));
 const Tickets = lazy(() => import('./pages/Tickets.tsx'));
@@ -25,6 +26,7 @@ const Cash = lazy(() => import('./pages/Cash.tsx'));
 const Payroll = lazy(() => import('./pages/Payroll.tsx'));
 const PrintTicket = lazy(() => import('./print/PrintTicket.tsx'));
 const Settings = lazy(() => import('./pages/Settings.tsx'));
+const Guide = lazy(() => import('./onboarding/components.tsx'));
 
 type Boot = 'loading' | 'setup' | 'login' | 'ready' | 'offline';
 
@@ -113,8 +115,9 @@ export function App() {
     );
 
   const home = can('rotation.view') ? '/queue' : '/dashboard';
+  // Hướng dẫn / product tour (module độc lập, xem docs/onboarding.md); trang in và màn TV nằm ngoài nên không có tour
   return (
-    <>
+    <OnboardingProvider>
       <Live />
       <Layout>
         <Suspense fallback={<Loading />}>
@@ -134,12 +137,13 @@ export function App() {
             <Route path="/payroll" element={<Payroll />} />
             <Route path="/reports" element={<Navigate to="/dashboard" replace />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/guide" element={<Guide />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </Layout>
       <Toasts />
-    </>
+    </OnboardingProvider>
   );
 }
 

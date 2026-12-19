@@ -65,7 +65,7 @@ export function ServicesTab() {
   const groups = [...byGroup.entries()];
   return (
     <div className="space-y-4">
-    <Card title={t('Gói dịch vụ & giá theo loại xe')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm gói')}</Button>}>
+    <Card title={t('Gói dịch vụ & giá theo loại xe')} actions={<Button data-tour="services-add" onClick={() => setEdit('new')}>{t('+ Thêm gói')}</Button>}>
       <p className="mb-3 text-sm text-slate-500">
         {t('Gói hiện trên màn nhận xe theo đúng loại xe; loại xe để trống giá thì gói không áp dụng. Hoa hồng chia cho nhóm thợ làm xe.')}{' '}
         {t('Công tắc bên phải: tắt dịch vụ không còn làm, phiếu cũ vẫn giữ.')}
@@ -187,7 +187,7 @@ function BaysCard() {
   const q = useQuery({ queryKey: ['bays'], queryFn: () => api.get<BayDto[]>('/bays') });
   const [edit, setEdit] = useState<BayDto | 'new' | null>(null);
   return (
-    <Card title={t('Khoang / cầu rửa')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm khoang')}</Button>}>
+    <Card title={t('Khoang / cầu rửa')} actions={<Button data-tour="bays-add" onClick={() => setEdit('new')}>{t('+ Thêm khoang')}</Button>}>
       <p className="mb-3 text-sm text-slate-500">{t('Mỗi khoang chỉ rửa một xe một lúc. Khoang đang có xe thì không tắt được.')}</p>
       {!q.data ? (
         <Loading />

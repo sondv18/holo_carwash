@@ -43,12 +43,13 @@ export default function Cards() {
         subtitle={t('Thẻ trả trước gắn biển số: trừ lượt khi giao xe, mỗi phiếu trừ một lần.')}
         actions={
           can('card.sell') && (
-            <Button onClick={() => setSelling(true)}>
+            <Button data-tour="cards-sell" onClick={() => setSelling(true)}>
               <Plus size={16} /> {t('Bán thẻ')}
             </Button>
           )
         }
       />
+      <div data-tour="cards-tabs">
       <Tabs
         value={filter}
         onChange={setFilter}
@@ -59,6 +60,7 @@ export default function Cards() {
           { id: 'all', label: t('Tất cả') },
         ]}
       />
+      </div>
       <div className="relative mb-4 w-72">
         <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Biển số hoặc mã thẻ…')} className="pl-8" />

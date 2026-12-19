@@ -33,7 +33,8 @@ export default function Staff() {
 
   return (
     <div>
-      <PageHeader title={t('Nhân viên')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm nhân viên')}</Button>} />
+      <PageHeader title={t('Nhân viên')} actions={<Button data-tour="staff-add" onClick={() => setEdit('new')}>{t('+ Thêm nhân viên')}</Button>} />
+      <div data-tour="staff-list">
       <Card>
         <p className="mb-3 text-sm text-slate-500">
           {t(
@@ -76,6 +77,7 @@ export default function Staff() {
           {people.length === 0 && <p className="py-2 text-sm text-slate-500">{t('Chưa có nhân viên nào.')}</p>}
         </div>
       </Card>
+      </div>
       {edit && <PersonDialog p={edit === 'new' ? { staff: null, user: null } : edit} onClose={() => setEdit(null)} />}
     </div>
   );

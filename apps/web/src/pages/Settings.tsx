@@ -8,6 +8,7 @@ import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { Appearance } from '../components/Appearance.tsx';
+import { OnboardingSettingsCard } from '../onboarding/index.ts';
 import { LegalSummary } from '../components/Terms.tsx';
 import { ServicesTab } from './Catalog.tsx';
 import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs } from '../components/ui.tsx';
@@ -32,10 +33,17 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title={t('Cài đặt')} />
-      <Tabs value={tab} onChange={setTab} items={items} />
+      <div data-tour="settings-tabs">
+        <Tabs value={tab} onChange={setTab} items={items} />
+      </div>
       {tab === 'shop' && <Shop />}
       {tab === 'services' && <ServicesTab />}
-      {tab === 'appearance' && <Appearance />}
+      {tab === 'appearance' && (
+        <div className="space-y-4">
+          <Appearance />
+          <OnboardingSettingsCard />
+        </div>
+      )}
       {tab === 'account' && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <Account />
@@ -89,11 +97,12 @@ function Shop() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-slate-500">{t('Hiện trên giao diện, màn hình TV và phiếu in.')}</p>
-        <Button onClick={save} loading={busy} disabled={!dirty}>
+        <Button data-tour="settings-save" onClick={save} loading={busy} disabled={!dirty}>
           {dirty ? t('Lưu thay đổi') : t('Đã lưu')}
         </Button>
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div data-tour="settings-shop">
         <Card title={t('Thông tin tiệm')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Tên tiệm')} className="sm:col-span-2">
@@ -110,6 +119,8 @@ function Shop() {
             </Field>
           </div>
         </Card>
+        </div>
+        <div data-tour="settings-rules">
         <Card title={t('Quy tắc hàng chờ')}>
           <div className="space-y-2">
             {rule('rotateOnStart', t('Giao xe thì thợ xuống cuối'), t('Bật: bắt đầu rửa xe nào thì cả nhóm thợ của xe đó xuống cuối danh sách thợ trong ca (xoay tua). Tắt: quản lý tự phân công, thứ tự giữ nguyên.'))}
@@ -118,6 +129,7 @@ function Shop() {
             {rule('dayReset', t('Mỗi ngày xếp lại từ đầu'), t('Bật: ai vào ca trước trong ngày đứng trước. Tắt: giữ thứ tự của hôm trước.'))}
           </div>
         </Card>
+        </div>
         <Card title={t('Tài khoản nhận chuyển khoản')}>
           <p className="mb-3 text-sm text-slate-500">{t('Khi khách chuyển khoản, phiếu hiện mã VietQR đúng số tiền. Mã tạo ngay trên máy, không cần mạng.')}</p>
           <div className="grid gap-3 sm:grid-cols-2">
