@@ -219,9 +219,9 @@ function PersonDialog({ p, onClose }: { p: Person; onClose: () => void }) {
                   <>
                     <Field label={t('Vai trò')}>
                       <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-                        <option value="manager">{t('Quản lý (điều hành ca, chỉnh lượt, sửa hủy phiếu, thu chi, báo cáo)')}</option>
-                        <option value="cashier">{t('Thu ngân (nhập phiếu, thu tiền, khách hàng)')}</option>
-                        <option value="washer">{t('Thợ (xem danh sách thợ trong ca, tiền công của mình)')}</option>
+                        <option value="manager">{t('Quản lý (điều hành ca, xếp thứ tự thợ, sửa hủy phiếu, thu chi, báo cáo)')}</option>
+                        <option value="cashier">{t('Thu ngân (nhận xe, giao xe thu tiền, bán thẻ rửa, khách hàng)')}</option>
+                        <option value="washer">{t('Thợ rửa (xem hàng chờ xe, báo rửa xong, tiền công của mình)')}</option>
                       </Select>
                     </Field>
                     {working && (

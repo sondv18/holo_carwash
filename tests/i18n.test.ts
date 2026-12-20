@@ -38,4 +38,14 @@ describe('i18n', () => {
       src.includes(k) || (/\{\w+\}/.test(k) && new RegExp(k.split(/\{\w+\}/).map(esc).join("(?:\\$\\{[^}]+\\}|\\{\\w+\\}|[^'`\\n]*?)")).test(src));
     expect(Object.keys(EN).filter((k) => !used(k))).toEqual([]);
   });
+
+  // Chữ của ngành khác sót từ khuôn (tiệm tóc: nhập phiếu, tính lượt, thợ làm chính, cắt tóc) không được hiện trên giao diện.
+  it('has no wording from other industries in the UI', () => {
+    const bad = /cắt tóc|salon|nhập phiếu|tính lượt|chỉnh lượt|thợ làm chính|thợ phụ|haircut|barber/i;
+    const hits: string[] = [];
+    for (const f of files(path.resolve(__dirname, '../apps/web/src')))
+      for (const m of fs.readFileSync(f, 'utf8').matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) if (bad.test(m[1]!)) hits.push(m[1]!);
+    for (const [k, v] of Object.entries(EN)) if (bad.test(k) || bad.test(v)) hits.push(k);
+    expect(hits).toEqual([]);
+  });
 });

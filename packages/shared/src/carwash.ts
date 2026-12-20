@@ -137,7 +137,7 @@ export interface RotationDto {
 export const ShiftActionInput = z.object({ action: z.enum(['check_in', 'break', 'resume', 'check_out']) });
 export const ReorderInput = z.object({
   order: z.array(id).min(1).max(200),
-  reason: str(300).min(1, 'Nhập lý do chỉnh lượt'),
+  reason: str(300).min(1, 'Nhập lý do chỉnh thứ tự thợ'),
 });
 export interface RotationLogDto {
   id: string;
