@@ -169,6 +169,8 @@ export const EN: Record<string, string> = {
   'Ví dụ: Bình đến trước nhưng quên vào ca': 'For example: Binh arrived first but forgot to clock in',
   'Không có thay đổi nào trong ngày.': 'No changes on this day.',
   'Giờ': 'Time',
+  'Phút': 'Minute',
+  'Theo máy': 'Estimated',
   'Việc': 'Action',
   'Phiếu': 'Ticket',
   'Người làm': 'By',

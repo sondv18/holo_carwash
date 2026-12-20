@@ -24,7 +24,7 @@ import { newKey } from '../lib/live.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { compressImage, fold, hhmm, minutesSince, useQueue, useServices } from '../lib/carwash.ts';
 import { printUrl } from '../lib/print.ts';
-import { Badge, Button, Card, Field, Input, Loading, Modal, PageHeader, Textarea, cx } from '../components/ui.tsx';
+import { Badge, Button, Card, Field, Input, Loading, Modal, PageHeader, Textarea, TimeInput, cx } from '../components/ui.tsx';
 import { ReasonDialog, TeamDialog } from '../components/CarwashDialogs.tsx';
 import { RotationPanel } from './Rotation.tsx';
 
@@ -510,7 +510,7 @@ function ReceiveDialog({ onClose, waitMinutes }: { onClose: () => void; waitMinu
             </div>
           </section>
           <Field label={t('Dự kiến giao')} hint={t('Máy ước tính {time} (chờ {w} phút + làm {m} phút). Sửa nếu khách hẹn giờ khác.', { time: hhmm(autoEta), w: waitMinutes, m: minutes })}>
-            <Input type="time" value={eta} onChange={(e) => setEta(e.target.value)} />
+            <TimeInput value={eta} onChange={setEta} emptyLabel={t('Theo máy')} />
           </Field>
           <Field label={t('Hiệu xe, màu')}>
             <Input value={vehicleNote} onChange={(e) => setVehicleNote(e.target.value)} placeholder={t('Ví dụ Vios trắng')} />

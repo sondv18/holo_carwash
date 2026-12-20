@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { X } from 'lucide-react';
 import { t } from '../lib/i18n.ts';
+import { HOUR_OPTIONS, joinHHMM, minuteOptions, splitHHMM } from '../lib/time24.ts';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -53,6 +54,41 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
     <select className={cx('h-10 px-2', FIELD, className)} {...rest}>
       {children}
     </select>
+  );
+}
+
+/** Ô chọn giờ 24h (giờ + phút), giá trị "HH:MM". Không dùng <input type="time"> vì có máy hiện kiểu 12 giờ (SA / CH).
+ *  emptyLabel: cho phép để trống (giá trị ""), hiện ở ô giờ. */
+export function TimeInput({ value, onChange, step = 5, emptyLabel, disabled, className }: { value: string; onChange: (v: string) => void; step?: number; emptyLabel?: string; disabled?: boolean; className?: string }) {
+  const cur = splitHHMM(value);
+  const h = cur?.h ?? null;
+  const m = cur?.m ?? 0;
+  const empty = h === null;
+  return (
+    <div className={cx('flex items-center gap-1', className)}>
+      <select
+        aria-label={t('Giờ')}
+        className={cx('h-10 min-w-0 flex-1 px-2 tabular-nums', FIELD)}
+        disabled={disabled}
+        value={empty ? '' : HOUR_OPTIONS[h]}
+        onChange={(e) => onChange(e.target.value === '' ? '' : joinHHMM(Number(e.target.value), m))}
+      >
+        {(empty || emptyLabel !== undefined) && <option value="">{emptyLabel ?? '--'}</option>}
+        {HOUR_OPTIONS.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      <span className="text-slate-500">:</span>
+      <select aria-label={t('Phút')} className={cx('h-10 min-w-0 flex-1 px-2 tabular-nums', FIELD)} disabled={disabled || empty} value={String(m).padStart(2, '0')} onChange={(e) => onChange(joinHHMM(h ?? 0, Number(e.target.value)))}>
+        {minuteOptions(step, m).map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
