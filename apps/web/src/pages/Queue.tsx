@@ -19,7 +19,7 @@ import {
 } from '@carwash/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
-import { fmtDate, fmtVnd } from '../lib/format.ts';
+import { fmtDate, fmtVnd, todayIso } from '../lib/format.ts';
 import { newKey } from '../lib/live.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { compressImage, fold, hhmm, minutesSince, useQueue, useServices } from '../lib/carwash.ts';
@@ -298,7 +298,7 @@ function ReceiveDialog({ onClose, waitMinutes }: { onClose: () => void; waitMinu
   const total = valid.reduce((a, l) => a + (priceOf(svcById.get(l.serviceId)!) ?? 0) * l.qty, 0);
   const minutes = valid.reduce((a, l) => a + (svcById.get(l.serviceId)?.minutes ?? 0) * l.qty, 0);
   const autoEta = Date.now() + (waitMinutes + minutes) * 60_000;
-  const etaMs = eta ? new Date(`${new Date().toISOString().slice(0, 10)}T${eta}`).getTime() : null;
+  const etaMs = eta ? new Date(`${todayIso()}T${eta}`).getTime() : null;
   const add = (s: ServiceDto) => setLines((ls) => (ls.some((l) => l.serviceId === s.id) ? ls.map((l) => (l.serviceId === s.id ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { serviceId: s.id, qty: 1 }]));
   const missing = !isValidPlate(plate)
     ? t('Nhập biển số')
