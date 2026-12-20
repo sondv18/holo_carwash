@@ -111,6 +111,10 @@ export function saveSalary(ctx: AppContext, actor: Actor, staffId: string, i: z.
   if (!ctx.db.get('SELECT 1 FROM staff WHERE id = ?', staffId)) throw notFound('Thợ');
   ctx.db.tx(() => {
     assertOpen(ctx, i.from);
+    // TC-06: mức mới áp dụng từ ngày `from` tới mức kế tiếp, nên không được chạm vào kỳ đã chốt nằm sau `from`
+    const next = ctx.db.get<Row>('SELECT MIN(from_day) AS d FROM staff_salaries WHERE staff_id = ? AND from_day > ?', staffId, i.from)?.d as string | null;
+    const hit = ctx.db.get<Row>("SELECT from_day, to_day FROM payroll_periods WHERE status = 'closed' AND to_day >= ? AND (? IS NULL OR from_day < ?) ORDER BY from_day LIMIT 1", i.from, next, next);
+    if (hit) throw conflict('PERIOD_CLOSED', `Mức lương mới áp dụng vào kỳ đã chốt ${hit.from_day} đến ${hit.to_day}; chọn ngày áp dụng sau kỳ đó hoặc chủ tiệm mở chốt trước`);
     setSalary(ctx, actor, staffId, i.from, i.amount);
   });
   return getSalary(ctx, actor, staffId);
