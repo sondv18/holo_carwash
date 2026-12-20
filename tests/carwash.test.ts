@@ -506,6 +506,28 @@ describe('tiền công nhóm thợ', () => {
     await ok(owner.req('POST', `/tickets/${b.id}/pass`, {}));
     expect((await deliver(b.id, { payments: [{ method: 'cash', amount: 80000 }] }, tho)).statusCode).toBe(403);
   });
+  it('BR-80 thợ rửa tự bắt đầu xe mình làm, không giao xe cho người khác', async () => {
+    const u = await owner.ok('POST', '/users', { username: 'thobinh', fullName: 'Bình', role: 'washer', password: 'matkhau123' });
+    await owner.ok('PUT', `/staff/${staff.Bình}`, { name: 'Bình', userId: u.id });
+    const tho = new Client(t.app);
+    await tho.login('thobinh', 'matkhau123');
+    const a = await ok(receive('51A-F0010'));
+    // không có tên mình trong nhóm: bị chặn
+    const other = await tho.req('POST', `/tickets/${a.id}/start`, { bayId: bay.k1, team: [{ staffId: staff.An }] });
+    expect(other.statusCode).toBe(403);
+    // có tên mình (kèm thợ khác): bắt đầu được, rồi báo xong rửa
+    const s = await ok(tho.req('POST', `/tickets/${a.id}/start`, { bayId: bay.k1, team: [{ staffId: staff.Bình }, { staffId: staff.An }] }));
+    expect(s.status).toBe('washing');
+    expect((await ok(tho.req('POST', `/tickets/${a.id}/finish`))).status).not.toBe('washing');
+    // tài khoản thợ chưa gắn với thợ nào thì không bắt đầu được
+    await owner.ok('POST', '/users', { username: 'thomoi', fullName: 'Mới', role: 'washer', password: 'matkhau123' });
+    const moi = new Client(t.app);
+    await moi.login('thomoi', 'matkhau123');
+    const b = await ok(receive('51A-F0011'));
+    expect((await moi.req('POST', `/tickets/${b.id}/start`, { bayId: bay.k2, team: [{ staffId: staff.Cường }] })).statusCode).toBe(403);
+    // thợ vẫn không nhận xe được
+    expect((await receive('51A-F0012', { c: tho })).statusCode).toBe(403);
+  });
 });
 
 describe('vật tư, khiếu nại, báo cáo', () => {

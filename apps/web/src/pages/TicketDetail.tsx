@@ -112,7 +112,7 @@ export default function TicketDetail() {
         {tk.priority && <Badge color="amber">{t('Ưu tiên')}</Badge>}
         <span className="font-mono text-sm text-slate-500">{tk.code}</span>
         <div className="ml-auto flex flex-wrap gap-2">
-          {tk.status === 'waiting' && can('ticket.create') && (
+          {tk.status === 'waiting' && (can('ticket.create') || can('ticket.progress')) && (
             <Button onClick={() => setDialog('start')}>
               <Play size={16} /> {t('Bắt đầu')}
             </Button>

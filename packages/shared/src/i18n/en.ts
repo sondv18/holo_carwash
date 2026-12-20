@@ -831,6 +831,7 @@ export const EN: Record<string, string> = {
   'Tên đăng nhập chỉ gồm chữ không dấu, số và . _ @ -': 'Username may contain only plain letters, digits and . _ @ -',
   'Mật khẩu tối thiểu 8 ký tự': 'Password must be at least 8 characters',
   'Nhập tên tiệm': 'Enter the shop name',
+  'Thợ chỉ bắt đầu xe mình làm: chọn cả chính mình trong nhóm thợ': 'Washers can only start vehicles they work on: include yourself in the crew',
 
   // Hướng dẫn
   'Hướng dẫn': 'Guide',

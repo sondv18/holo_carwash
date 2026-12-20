@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Hộp thoại dùng chung của phiếu xe: giao khoang + nhóm thợ (BR-11, BR-12, BR-51), nhập lý do.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 import type { TicketDto } from '@carwash/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
-import { toast } from '../lib/store.ts';
+import { toast, useApp } from '../lib/store.ts';
 import { useQueue } from '../lib/carwash.ts';
 import { useRotation } from '../pages/Rotation.tsx';
 import { Button, Field, Input, Modal, Switch, Textarea, cx } from './ui.tsx';
@@ -16,6 +16,7 @@ export function TeamDialog({ tk, mode, onClose, onDone }: { tk: TicketDto; mode:
   const qc = useQueryClient();
   const queue = useQueue();
   const rot = useRotation();
+  const can = useApp((s) => s.can);
   const [bayId, setBayId] = useState<string | null>(tk.bayId);
   const [team, setTeam] = useState<string[]>(tk.team.map((m) => m.staffId));
   const [useShares, setUseShares] = useState(tk.team.length > 1 && new Set(tk.team.map((m) => m.share)).size > 1);
@@ -23,6 +24,11 @@ export function TeamDialog({ tk, mode, onClose, onDone }: { tk: TicketDto; mode:
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const r = rot.data;
+  // Thợ rửa tự bắt đầu xe (BR-80): chọn sẵn chính mình trong nhóm
+  const meId = r?.queue.find((s) => s.isMe)?.staffId;
+  useEffect(() => {
+    if (mode === 'start' && meId && !can('ticket.create')) setTeam((x) => (x.length ? x : [meId]));
+  }, [mode, meId, can]);
   const bays = queue.data?.bays ?? [];
   const toggle = (id: string) => setTeam((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
   const shareSum = team.reduce((a, id) => a + (shares[id] ?? 0), 0);

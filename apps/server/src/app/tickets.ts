@@ -495,9 +495,13 @@ function writeTeam(ctx: AppContext, ticketId: string, team: { staffId: string }[
   team.forEach((m, k) => ctx.db.run('INSERT INTO ticket_team(ticket_id, staff_id, share, sort) VALUES (?,?,?,?)', ticketId, m.staffId, shares[k]!, k));
 }
 
-/** BR-11, BR-12: bắt đầu làm: xếp khoang, giao nhóm thợ. */
+/** BR-11, BR-12: bắt đầu làm: xếp khoang, giao nhóm thợ. BR-80: thợ rửa tự bắt đầu xe mình làm (có tên mình trong nhóm). */
 export function start(ctx: AppContext, actor: Actor, id: string, i: z.infer<typeof StartInput>): TicketDto {
-  requirePerm(actor, 'ticket.create');
+  if (!roleCan(actor.role, 'ticket.create')) {
+    requirePerm(actor, 'ticket.progress');
+    const me = ctx.db.get<Row>('SELECT id FROM staff WHERE user_id = ?', actor.userId);
+    if (!me || !i.team.some((m) => m.staffId === me.id)) throw forbidden('Thợ chỉ bắt đầu xe mình làm: chọn cả chính mình trong nhóm thợ');
+  }
   ctx.db.tx(() => {
     const cur = row(ctx, id);
     expectStatus(cur, 'waiting');

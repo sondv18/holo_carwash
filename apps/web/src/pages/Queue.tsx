@@ -180,7 +180,8 @@ function TicketCard({ tk, now }: { tk: TicketDto; now: number }) {
         </div>
       </button>
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {tk.status === 'waiting' && can('ticket.create') && (
+        {/* BR-80: thợ rửa cũng bắt đầu được xe mình làm */}
+        {tk.status === 'waiting' && (can('ticket.create') || can('ticket.progress')) && (
           <Button size="sm" onClick={() => setDialog('start')}>
             <Play size={14} /> {t('Bắt đầu')}
           </Button>
