@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Carwash")]
 [assembly: AssemblyProduct("HOLO Carwash")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly tiem rua xe, cham soc xe - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Carwash contributors - GPL-3.0-or-later")]
 
 namespace CarwashHoloAI

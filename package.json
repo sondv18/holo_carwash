@@ -3,7 +3,7 @@
   "version": "0.1.2",
   "private": true,
   "type": "module",
-  "description": "HOLO Carwash - quản lý quán cắt tóc: xoay tua thợ, phiếu dịch vụ, tiền công, thu chi; chạy trên máy hoặc trên VPS",
+  "description": "HOLO Carwash - quản lý tiệm rửa xe, chăm sóc xe: hàng chờ theo biển số, gói giá theo loại xe, khoang rửa, tiền công nhóm thợ; chạy trên máy hoặc trên VPS",
   "license": "GPL-3.0-or-later",
   "packageManager": "pnpm@10.34.10",
   "engines": {
