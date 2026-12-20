@@ -25,4 +25,17 @@ describe('i18n', () => {
     }
     expect([...missing]).toEqual([]);
   });
+
+  // Câu tiếng Anh không còn chỗ dùng (sót từ khuôn Salon: nhập phiếu, tính lượt, thợ làm chính...) thì bỏ khỏi en.ts.
+  // Câu có tham số {x} khớp cả mẫu thông báo máy chủ `${x}`.
+  it('has no unused English strings left over from the template', () => {
+    let src = '';
+    for (const d of ['../apps/web/src', '../apps/server/src', '../packages/shared/src'])
+      for (const f of files(path.resolve(__dirname, d)))
+        if (!/i18n[\\/]en\.ts$/.test(f) && !f.endsWith('.test.ts')) src += fs.readFileSync(f, 'utf8').replace(/\\'/g, "'") + '\n';
+    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const used = (k: string) =>
+      src.includes(k) || (/\{\w+\}/.test(k) && new RegExp(k.split(/\{\w+\}/).map(esc).join("(?:\\$\\{[^}]+\\}|\\{\\w+\\}|[^'`\\n]*?)")).test(src));
+    expect(Object.keys(EN).filter((k) => !used(k))).toEqual([]);
+  });
 });
