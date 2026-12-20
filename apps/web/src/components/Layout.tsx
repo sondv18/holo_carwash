@@ -2,12 +2,12 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { BookOpen, ExternalLink, HandCoins, LifeBuoy, LayoutDashboard, LogOut, Menu, ReceiptText, Car, CarFront, CreditCard, FlaskConical, Settings, UserCog, Users, Wallet, X } from 'lucide-react';
-import type { Permission } from '@carwash/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { cx } from './ui.tsx';
 import { LangSwitch } from './LangSwitch.tsx';
+import { navVisible } from './nav.ts';
 
 export function Layout({ children }: { children: ReactNode }) {
   const me = useApp((s) => s.me)!;
@@ -20,21 +20,21 @@ export function Layout({ children }: { children: ReactNode }) {
   // Danh sách phiếu, báo cáo, tiền công: dùng hết chiều ngang
   const wide = /^\/(dashboard|queue|tickets|payroll)$/.test(loc.pathname);
 
-  // Menu theo quyền của vai trò (docs/02-dac-ta.md mục 6); thợ chỉ thấy hàng chờ xe và tiền công của mình
-  const all: { to: string; label: string; icon: ReactNode; end?: boolean; need?: Permission }[] = [
+  // Menu theo quyền của vai trò (components/nav.ts, docs/02-dac-ta.md mục 9); thợ chỉ thấy hàng chờ xe và tiền công của mình
+  const all: { to: string; label: string; icon: ReactNode; end?: boolean }[] = [
     { to: '/dashboard', label: t('Tổng quan'), icon: <LayoutDashboard size={18} /> },
-    { to: '/queue', label: t('Hàng chờ xe'), icon: <CarFront size={18} />, need: 'rotation.view' },
-    { to: '/tickets', label: t('Phiếu xe'), icon: <ReceiptText size={18} />, need: 'rotation.view' },
-    { to: '/cards', label: t('Thẻ rửa'), icon: <CreditCard size={18} />, need: 'card.sell' },
-    { to: '/supplies', label: t('Vật tư'), icon: <FlaskConical size={18} />, need: 'supply.use' },
-    { to: '/customers', label: t('Khách hàng'), icon: <Users size={18} />, need: 'customer.manage' },
-    { to: '/staff', label: t('Nhân viên'), icon: <UserCog size={18} />, need: 'users.manage' },
-    { to: '/cash', label: t('Thu chi'), icon: <Wallet size={18} />, need: 'cash.manage' },
+    { to: '/queue', label: t('Hàng chờ xe'), icon: <CarFront size={18} /> },
+    { to: '/tickets', label: t('Phiếu xe'), icon: <ReceiptText size={18} /> },
+    { to: '/cards', label: t('Thẻ rửa'), icon: <CreditCard size={18} /> },
+    { to: '/supplies', label: t('Vật tư'), icon: <FlaskConical size={18} /> },
+    { to: '/customers', label: t('Khách hàng'), icon: <Users size={18} /> },
+    { to: '/staff', label: t('Nhân viên'), icon: <UserCog size={18} /> },
+    { to: '/cash', label: t('Thu chi'), icon: <Wallet size={18} /> },
     { to: '/payroll', label: t('Tiền công'), icon: <HandCoins size={18} /> },
     { to: '/settings', label: t('Cài đặt'), icon: <Settings size={18} /> },
     { to: '/guide', label: t('Hướng dẫn'), icon: <BookOpen size={18} /> },
   ];
-  const items = all.filter((i) => !i.need || can(i.need));
+  const items = all.filter((i) => navVisible(i.to, can));
 
   const logout = async () => {
     await api.post('/auth/logout').catch(() => undefined);

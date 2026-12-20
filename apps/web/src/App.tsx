@@ -127,7 +127,7 @@ export function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/queue" element={<Queue />} />
             <Route path="/rotation" element={<Navigate to="/queue" replace />} />
-            <Route path="/tickets" element={<Tickets />} />
+            <Route path="/tickets" element={can('ticket.create') ? <Tickets /> : <Navigate to="/" replace />} />
             <Route path="/tickets/:id" element={<TicketDetail />} />
             <Route path="/cards" element={<Cards />} />
             <Route path="/supplies" element={<Supplies />} />

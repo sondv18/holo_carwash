@@ -56,6 +56,8 @@ describe('API', () => {
     const tho = new Client(t.app);
     expect((await tho.login('thoan', 'matkhau123')).permissions).toEqual(['rotation.view', 'ticket.progress']);
     expect((await tho.ok('GET', '/shop')).name).toBe('Rửa Xe 68');
+    // Thợ không xem danh sách phiếu (menu Phiếu xe ẩn theo cùng quyền, xem apps/web/src/components/nav.ts)
+    expect((await tho.req('GET', '/tickets?from=2000-01-01&to=2999-12-31')).statusCode).toBe(403);
 
     // Không khóa được tài khoản chủ tiệm
     const list = await owner.ok('GET', '/users');
