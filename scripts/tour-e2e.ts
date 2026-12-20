@@ -297,6 +297,7 @@ async function checkSlowScreens(page: Page, label: string, viewer: { role: strin
     const here = segs.filter((t) => t.routes?.some((r) => routeMatches(r, sc.route)));
     const want = here.flatMap((t) => stepsForDevice(t, desktop).map((st, i) => ({ id: `${t.id}:${i}`, target: st.target })).filter((x) => x.target && sc.targets.includes(x.target)));
     if (!want.length) continue;
+    const lastWant = Math.max(...want.map((w) => segs.findIndex((t) => t.id === w.id.split(':')[0])));
     await page.route(sc.api, slow);
     await page.goto(BASE + sc.route);
     const help = page.locator('[data-tour="onb-help"]:visible').first();
@@ -306,9 +307,10 @@ async function checkSlowScreens(page: Page, label: string, viewer: { role: strin
       await fromHere.click();
       const seen = new Set<string>();
       const totals = new Map<string, string>();
-      for (let n = 0; n < 30; n++) {
+      for (let n = 0; n < 80; n++) {
         const p = await readPop(page);
-        if (!p || !here.some((t) => t.id === p.tour)) break;
+        // ❓ chạy từ màn đầu tiên của đường dẫn (Tổng quan: từ Chào mừng), đi tiếp tới hết màn cuối có bước cần kiểm
+        if (!p || segs.findIndex((t) => t.id === p.tour) > lastWant) break;
         seen.add(p.step);
         const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
         if (m) {
