@@ -2,6 +2,8 @@
 // Hàng chờ xe theo biển số, phiếu xe, thẻ rửa, tiền công nhóm thợ, vật tư, khiếu nại, sổ quỹ.
 // Mỗi test đặt tên theo mã quy tắc trong docs/02-dac-ta.md.
 import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { estimateWait, normalizePlate, splitByWeights, teamShares } from '@carwash/shared';
 import { Client, makeApp, setupOwner, type TestApp } from './helpers.ts';
@@ -13,6 +15,8 @@ const staff: Record<string, string> = {};
 const svc: Record<string, string> = {};
 const bay: Record<string, string> = {};
 
+// exceljs là thư viện của máy chủ (apps/server), đọc file Excel xuất ra để kiểm nội dung
+const ExcelJS = createRequire(path.resolve(__dirname, '../apps/server/package.json'))('exceljs') as typeof import('exceljs');
 const tick = (min: number) => (clock += min * 60_000);
 const receive = (plate: string, opts: { type?: string; services?: string[]; key?: string; c?: Client; phone?: string; name?: string } = {}) =>
   (opts.c ?? owner).req('POST', '/tickets', {
@@ -555,6 +559,24 @@ describe('vật tư, khiếu nại, báo cáo', () => {
     expect(y.statusCode).toBe(200);
     const l = await owner.ok('GET', '/tickets?from=2026-12-15&to=2026-12-15&q=59x1');
     expect(l.tickets).toHaveLength(1);
+  });
+
+  it('BR-70 Excel danh sách phiếu ghi giờ nhận, giờ giao theo giờ tiệm (không phải UTC)', async () => {
+    clock = Date.UTC(2026, 11, 15, 2, 0, 0); // 09:00 giờ Việt Nam
+    const a = await ok(receive('51A-H0009'));
+    await toReady(a.id);
+    clock = Date.UTC(2026, 11, 15, 18, 30, 0); // 01:30 ngày 16 giờ Việt Nam
+    await ok(deliver(a.id, { payments: [{ method: 'cash', amount: 80000 }] }));
+    const y = await owner.req('GET', '/tickets/export?from=2026-12-15&to=2026-12-15');
+    expect(y.statusCode).toBe(200);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(y.rawPayload as unknown as ArrayBuffer);
+    const cells: string[] = [];
+    wb.worksheets[0]!.eachRow((r) => r.eachCell((c) => cells.push(String(c.value))));
+    expect(cells).toContain('2026-12-15 09:00');
+    expect(cells).toContain('2026-12-16 01:30');
+    expect(cells).not.toContain('2026-12-15 02:00');
+    expect(cells.some((c) => c.includes('UTC'))).toBe(false);
   });
 
   it('BR-71 sổ quỹ cuối ca: tiền mặt giao xe + bán thẻ − hoàn + thu − chi; kiểm két ghi chênh lệch', async () => {

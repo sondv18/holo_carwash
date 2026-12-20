@@ -197,12 +197,19 @@ export async function ticketsXlsx(ctx: AppContext, actor: Actor, f: { from: stri
   const list = listTickets(ctx, actor, f);
   const tr = (s: string) => translate(lang, s);
   const wb = new ExcelJS.Workbook();
-  const fmt = (ms: number | null) => (ms ? new Date(ms).toISOString().replace('T', ' ').slice(0, 16) : '');
+  // Giờ theo múi giờ của tiệm (như ngày doanh thu), không theo UTC: 9:00 sáng ở tiệm hiện 09:00, không phải 02:00
+  const tz = getShop(ctx).timezone || undefined;
+  const fmt = (ms: number | null) => {
+    if (!ms) return '';
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms);
+    const g = (k: string) => p.find((x) => x.type === k)!.value;
+    return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
+  };
   sheet(
     wb,
     tr('Phiếu xe'),
     `${tr('Phiếu xe')} ${getShop(ctx).name} · ${f.from} → ${f.to}`,
-    [tr('Mã'), tr('Biển số'), tr('Loại xe'), tr('Trạng thái'), tr('Gói'), tr('Thợ'), tr('Nhận lúc (UTC)'), tr('Giao lúc (UTC)'), tr('Tổng'), tr('Trả bằng thẻ'), tr('Hoàn tiền'), tr('Khách')],
+    [tr('Mã'), tr('Biển số'), tr('Loại xe'), tr('Trạng thái'), tr('Gói'), tr('Thợ'), tr('Nhận lúc'), tr('Giao lúc'), tr('Tổng'), tr('Trả bằng thẻ'), tr('Hoàn tiền'), tr('Khách')],
     list.tickets.map((t) => [
       t.code,
       t.plate,
