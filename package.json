@@ -1,6 +1,6 @@
 {
   "name": "carwash-holoai",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "HOLO Carwash - quản lý quán cắt tóc: xoay tua thợ, phiếu dịch vụ, tiền công, thu chi; chạy trên máy hoặc trên VPS",
