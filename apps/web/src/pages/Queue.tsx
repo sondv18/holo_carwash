@@ -69,27 +69,26 @@ export default function Queue() {
           </>
         }
       />
-      {!d ? (
-        <Loading />
-      ) : (
-        <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="min-w-0 space-y-4">
-            <div data-tour="queue-bays">
-              <BayStrip d={d} />
-            </div>
-            <div data-tour="queue-lanes" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              <Lane title={t('Chờ rửa')} color="slate" list={d.waiting.filter(match)} now={now} />
-              <Lane title={t('Đang làm')} color="blue" list={d.washing.filter(match)} now={now} />
-              <Lane title={t('Kiểm tra')} color="violet" list={d.checking.filter(match)} now={now} />
-              <Lane title={t('Chờ giao')} color="emerald" list={d.ready.filter(match)} now={now} />
-            </div>
-            <Delivered list={d.deliveredToday.filter(match)} />
+      {/* Khung data-tour có ngay từ lúc vào màn: bấm ❓ khi hàng chờ đang tải không làm mất bước của tour */}
+      <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-4">
+          <div data-tour="queue-bays">{d ? <BayStrip d={d} /> : <Loading />}</div>
+          <div data-tour="queue-lanes" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {d && (
+              <>
+                <Lane title={t('Chờ rửa')} color="slate" list={d.waiting.filter(match)} now={now} />
+                <Lane title={t('Đang làm')} color="blue" list={d.washing.filter(match)} now={now} />
+                <Lane title={t('Kiểm tra')} color="violet" list={d.checking.filter(match)} now={now} />
+                <Lane title={t('Chờ giao')} color="emerald" list={d.ready.filter(match)} now={now} />
+              </>
+            )}
           </div>
-          <div data-tour="queue-staff" className="2xl:sticky 2xl:top-0">
-            <RotationPanel compact />
-          </div>
+          {d && <Delivered list={d.deliveredToday.filter(match)} />}
         </div>
-      )}
+        <div data-tour="queue-staff" className="2xl:sticky 2xl:top-0">
+          <RotationPanel compact />
+        </div>
+      </div>
       {receiving && <ReceiveDialog onClose={() => setReceiving(false)} waitMinutes={d?.waitMinutes ?? 0} />}
     </div>
   );

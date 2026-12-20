@@ -85,100 +85,103 @@ export default function Payroll() {
       <div className="mb-3 hidden text-sm print:block">
         {t('Kỳ')} {p.from} → {p.to}
       </div>
-      {q.error ? (
-        <Card>
-          <Empty title={errMsg(q.error)} />
-        </Card>
-      ) : !d ? (
-        <Loading />
-      ) : (
-        <>
-          {d.closed.map((c) => (
-            <div key={c.id} className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              <Lock size={16} />
-              {t('Kỳ {from} đến {to} đã chốt bởi {by} lúc {at}.', { from: c.from, to: c.to, by: c.closedBy ?? '', at: fmtDateTime(c.closedAt) })}
-              {can('payroll.close') && (
-                <Button size="xs" variant="outline" className="ml-auto print:hidden" onClick={() => setReopen(c)}>
-                  <Unlock size={14} /> {t('Mở chốt')}
-                </Button>
-              )}
-            </div>
-          ))}
-          <div data-tour="payroll-table">
-          <Card className="mb-4">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm tabular">
-                <thead className="text-right text-xs text-slate-500">
-                  <tr>
-                    <th className="py-1 pr-3 text-left">{t('Nhân viên')}</th>
-                    {COLS.map((c) => (
-                      <th key={c.k} className="whitespace-nowrap pr-3">
-                        {t(c.label)}
-                      </th>
-                    ))}
-                    <th className="whitespace-nowrap">{t('Còn nhận')}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-right">
-                  {d.rows.map((r) => (
-                    <tr key={r.staffId}>
-                      <td className="py-2 pr-3 text-left font-medium">{r.name}</td>
-                      {COLS.map((c) => (
-                        <td key={c.k} className={cx('whitespace-nowrap pr-3', c.minus && r[c.k] ? 'text-red-600' : '', !r[c.k] && 'text-slate-300')}>
-                          {c.money ? (r[c.k] ? (c.minus ? '−' : '') + fmtVnd(r[c.k]) : '0') : r[c.k]}
-                        </td>
-                      ))}
-                      <td className="whitespace-nowrap font-bold text-slate-900">{fmtVnd(r.net)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                {all && d.rows.length > 1 && (
-                  <tfoot className="border-t-2 border-slate-200 text-right font-semibold">
-                    <tr>
-                      <td className="py-2 pr-3 text-left">{t('Tổng')}</td>
-                      {COLS.map((c) => (
-                        <td key={c.k} className="whitespace-nowrap pr-3">
-                          {c.money ? fmtVnd(d.total[c.k]) : d.total[c.k]}
-                        </td>
-                      ))}
-                      <td className="whitespace-nowrap">{fmtVnd(d.total.net)}</td>
-                    </tr>
-                  </tfoot>
+      {/* Khung data-tour có ngay từ lúc vào màn: bấm ❓ khi bảng lương đang tải không làm mất bước của tour */}
+      <div data-tour="payroll-table" className="mb-4">
+        {q.error ? (
+          <Card>
+            <Empty title={errMsg(q.error)} />
+          </Card>
+        ) : !d ? (
+          <Loading />
+        ) : (
+          <>
+            {d.closed.map((c) => (
+              <div key={c.id} className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                <Lock size={16} />
+                {t('Kỳ {from} đến {to} đã chốt bởi {by} lúc {at}.', { from: c.from, to: c.to, by: c.closedBy ?? '', at: fmtDateTime(c.closedAt) })}
+                {can('payroll.close') && (
+                  <Button size="xs" variant="outline" className="ml-auto print:hidden" onClick={() => setReopen(c)}>
+                    <Unlock size={14} /> {t('Mở chốt')}
+                  </Button>
                 )}
-              </table>
-            </div>
-          </Card>
-          </div>
-          <Card title={t('Khoản điều chỉnh trong kỳ')}>
-            {d.items.length === 0 ? (
-              <p className="text-sm text-slate-500">{t('Chưa có thưởng, phạt, tạm ứng trong kỳ.')}</p>
-            ) : (
-              <table className="w-full text-sm">
-                <tbody className="divide-y divide-slate-100">
-                  {d.items.map((i) => (
-                    <tr key={i.id}>
-                      <td className="whitespace-nowrap py-1.5 pr-3 text-slate-500">{i.day}</td>
-                      <td className="pr-3 font-medium">{i.staffName}</td>
-                      <td className="pr-3">
-                        <Badge color={i.kind === 'penalty' || i.kind === 'advance' ? 'red' : 'emerald'}>{t(PAYROLL_KIND_LABELS[i.kind])}</Badge>
-                      </td>
-                      <td className="whitespace-nowrap pr-3 text-right font-semibold">{fmtVnd(i.amount)}</td>
-                      <td className="pr-3 text-slate-600">{i.note}</td>
-                      <td className="pr-3 text-xs text-slate-400">{i.createdBy}</td>
-                      <td className="w-8 text-right print:hidden">
-                        {can('payroll.manage') && d.closed.length === 0 && (
-                          <button className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" onClick={() => void del(i.id)} aria-label={t('Xóa')}>
-                            <Trash2 size={14} />
-                          </button>
-                        )}
-                      </td>
+              </div>
+            ))}
+            <Card>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm tabular">
+                  <thead className="text-right text-xs text-slate-500">
+                    <tr>
+                      <th className="py-1 pr-3 text-left">{t('Nhân viên')}</th>
+                      {COLS.map((c) => (
+                        <th key={c.k} className="whitespace-nowrap pr-3">
+                          {t(c.label)}
+                        </th>
+                      ))}
+                      <th className="whitespace-nowrap">{t('Còn nhận')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </Card>
-        </>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-right">
+                    {d.rows.map((r) => (
+                      <tr key={r.staffId}>
+                        <td className="py-2 pr-3 text-left font-medium">{r.name}</td>
+                        {COLS.map((c) => (
+                          <td key={c.k} className={cx('whitespace-nowrap pr-3', c.minus && r[c.k] ? 'text-red-600' : '', !r[c.k] && 'text-slate-300')}>
+                            {c.money ? (r[c.k] ? (c.minus ? '−' : '') + fmtVnd(r[c.k]) : '0') : r[c.k]}
+                          </td>
+                        ))}
+                        <td className="whitespace-nowrap font-bold text-slate-900">{fmtVnd(r.net)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  {all && d.rows.length > 1 && (
+                    <tfoot className="border-t-2 border-slate-200 text-right font-semibold">
+                      <tr>
+                        <td className="py-2 pr-3 text-left">{t('Tổng')}</td>
+                        {COLS.map((c) => (
+                          <td key={c.k} className="whitespace-nowrap pr-3">
+                            {c.money ? fmtVnd(d.total[c.k]) : d.total[c.k]}
+                          </td>
+                        ))}
+                        <td className="whitespace-nowrap">{fmtVnd(d.total.net)}</td>
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
+            </Card>
+          </>
+        )}
+      </div>
+      {d && !q.error && (
+        <Card title={t('Khoản điều chỉnh trong kỳ')}>
+          {d.items.length === 0 ? (
+            <p className="text-sm text-slate-500">{t('Chưa có thưởng, phạt, tạm ứng trong kỳ.')}</p>
+          ) : (
+            <table className="w-full text-sm">
+              <tbody className="divide-y divide-slate-100">
+                {d.items.map((i) => (
+                  <tr key={i.id}>
+                    <td className="whitespace-nowrap py-1.5 pr-3 text-slate-500">{i.day}</td>
+                    <td className="pr-3 font-medium">{i.staffName}</td>
+                    <td className="pr-3">
+                      <Badge color={i.kind === 'penalty' || i.kind === 'advance' ? 'red' : 'emerald'}>{t(PAYROLL_KIND_LABELS[i.kind])}</Badge>
+                    </td>
+                    <td className="whitespace-nowrap pr-3 text-right font-semibold">{fmtVnd(i.amount)}</td>
+                    <td className="pr-3 text-slate-600">{i.note}</td>
+                    <td className="pr-3 text-xs text-slate-400">{i.createdBy}</td>
+                    <td className="w-8 text-right print:hidden">
+                      {can('payroll.manage') && d.closed.length === 0 && (
+                        <button className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" onClick={() => void del(i.id)} aria-label={t('Xóa')}>
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
       )}
       {add && <ItemDialog onClose={() => setAdd(false)} onSaved={refresh} />}
       {reopen && <ReopenDialog c={reopen} onClose={() => setReopen(null)} onSaved={refresh} />}

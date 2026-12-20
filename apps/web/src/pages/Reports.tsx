@@ -35,17 +35,21 @@ export function ReportSection() {
       <div className="mb-3 hidden text-sm print:block">
         {p.from} → {p.to}
       </div>
-      {!r ? (
-        <Loading />
-      ) : (
-        <div className="space-y-4">
-          <div data-tour="reports-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {/* Khung data-tour có ngay từ lúc vào màn: bấm ❓ khi số liệu đang tải không làm mất bước của tour */}
+      <div data-tour="reports-stats" className="mb-4">
+        {!r ? (
+          <Loading />
+        ) : (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label={t('Doanh thu')} value={fmtVnd(r.revenue)} sub={r.discount ? t('đã trừ giảm giá {n}', { n: fmtVnd(r.discount) }) : undefined} strong />
             <Tile label={t('Số xe đã giao')} value={fmtNum(r.tickets)} sub={r.cancelled ? t('{n} phiếu hủy', { n: r.cancelled }) : undefined} />
             <Tile label={t('Trung bình mỗi xe')} value={fmtVnd(r.tickets ? Math.round(r.revenue / r.tickets) : 0)} />
             <Tile label={t('Lãi lỗ')} value={fmtVnd(r.profit)} sub={t('tiền thực thu − chi')} tone={r.profit < 0 ? 'red' : undefined} />
           </div>
-
+        )}
+      </div>
+      {r && (
+        <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label={t('Chờ trung bình')} value={t('{n} phút', { n: r.avgWait })} sub={t('nhận xe → bắt đầu rửa')} />
             <Tile label={t('Rửa trung bình')} value={t('{n} phút', { n: r.avgWork })} sub={t('bắt đầu → xong')} />
