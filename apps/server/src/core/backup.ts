@@ -21,6 +21,12 @@ export function backupOptions(dataDir: string): BackupOptions {
   };
 }
 
+/** Ngày theo giờ máy (giờ Việt Nam), dạng yyyymmdd: đặt tên file nhật ký. toISOString là giờ UTC, trước 7:00 sáng sẽ lệch về hôm qua. */
+export function localDay(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+}
+
 function stamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
