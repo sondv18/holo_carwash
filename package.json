@@ -1,6 +1,6 @@
 {
   "name": "carwash-holoai",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "description": "HOLO Carwash - quản lý tiệm rửa xe, chăm sóc xe: hàng chờ theo biển số, gói giá theo loại xe, khoang rửa, tiền công nhóm thợ; chạy trên máy hoặc trên VPS",
