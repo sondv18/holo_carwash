@@ -38,8 +38,10 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.CW_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  // --lang=vi-VN: ô ngày (input type=date) và Intl mặc định hiện kiểu Việt Nam dd/mm/yyyy như máy của tiệm
+  const args = ['--lang=vi-VN'];
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args });
+  return chromium.launch({ executablePath: b, headless: true, args });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -270,18 +272,32 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
   }
 }
 
+/** Ngày phải hiện dạng dd/mm/yyyy (locale vi-VN, giờ Việt Nam): kiểm tra ngay trong trang. */
+async function checkLocale(page: Page, label: string) {
+  await page.goto(`${BASE}/dashboard`);
+  const r = await page.evaluate(() => ({
+    lang: navigator.language,
+    date: new Intl.DateTimeFormat(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(Date.UTC(2026, 11, 20, 20, 0)),
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  }));
+  // Chromium có thể báo tên cũ Asia/Saigon (cùng múi giờ). 20:00 UTC ngày 20/12 là 03:00 ngày 21/12 giờ Việt Nam
+  if (r.lang !== 'vi-VN' || r.date !== '21/12/2026' || !['Asia/Ho_Chi_Minh', 'Asia/Saigon'].includes(r.tz)) errors.push(`[${label}] locale sai: ${JSON.stringify(r)}`);
+  else console.log(`  locale ${r.lang}, ${r.tz}, ngày ${r.date}`);
+}
+
 const browser = await launch();
 try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, me.id);
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(`[${acc.user}-${vp.name}] lỗi trang: ${e.message}`));
       const label = `${me.role}-${vp.name}`;
       console.log(`Kiểm tra ${label}`);
+      await checkLocale(page, label);
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
       await runJourney(page, label, me, vp.desktop);
