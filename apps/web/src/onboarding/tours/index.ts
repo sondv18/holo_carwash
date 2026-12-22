@@ -241,6 +241,72 @@ const cards: TourDef = {
   ],
 };
 
+const customers: TourDef = {
+  id: 'customers',
+  title: 'Khách hàng',
+  screen: 'Khách hàng',
+  summary: 'Tìm khách quen, ghi chú xe và thói quen, lịch sử phiếu, tổng chi tiêu.',
+  routes: ['/customers'],
+  perms: ['customer.manage'],
+  steps: [
+    {
+      target: 'customers-search',
+      route: '/customers',
+      title: 'Tìm khách',
+      body: 'Gõ số điện thoại hoặc tên để tìm khách quen. Gắn khách vào phiếu là không bắt buộc, nhưng có khách thì biết được số lần đến và tổng chi tiêu.',
+      side: 'bottom',
+    },
+    {
+      target: 'customers-add',
+      title: 'Thêm khách',
+      body: 'Nhập số điện thoại, tên và ghi chú như xe hay để đồ trong cốp, thích phủ bóng, gọi trước khi giao. Lúc nhận xe cũng thêm nhanh được ngay trên phiếu.',
+      side: 'left',
+    },
+    {
+      target: 'customers-list',
+      optional: true,
+      title: 'Danh sách khách',
+      body: 'Số lần đến, tổng chi tiêu và lần gần nhất của từng khách. Bấm một dòng để xem lịch sử phiếu: biển số, gói đã làm, thợ làm, số tiền.',
+      side: 'top',
+    },
+  ],
+};
+
+const supplies: TourDef = {
+  id: 'supplies',
+  title: 'Hóa chất, vật tư',
+  screen: 'Vật tư',
+  summary: 'Tồn kho nước rửa, dung dịch, khăn; nhập kho, xuất dùng, kiểm kê, cảnh báo sắp hết.',
+  routes: ['/supplies'],
+  perms: ['supply.use'],
+  steps: [
+    {
+      target: 'supplies-list',
+      route: '/supplies',
+      title: 'Tồn kho vật tư',
+      body: 'Mỗi dòng là một loại hóa chất hoặc vật tư: số tồn, mức tối thiểu, giá nhập gần nhất. Tồn xuống dưới mức tối thiểu thì hiện nhãn Sắp hết và dòng cảnh báo ở đầu màn.',
+      side: 'top',
+    },
+    {
+      target: 'supplies-add',
+      optional: true,
+      title: 'Thêm vật tư',
+      body: 'Khai tên, đơn vị (lít, chai, cái) và mức tối thiểu để được nhắc nhập thêm trước khi hết.',
+      side: 'left',
+    },
+    {
+      title: 'Nhập, xuất dùng, kiểm kê',
+      body: 'Nút trên từng dòng. Nhập kho: số lượng, đơn giá, có thể ghi luôn phiếu chi tiền mặt vào sổ quỹ. Xuất dùng: lượng lấy ra dùng trong ca. Kiểm kê: số đếm thực tế, bắt buộc ghi lý do. Nhập và kiểm kê cần quyền quản lý vật tư.',
+    },
+    {
+      target: 'supplies-moves',
+      title: 'Nhập xuất gần đây',
+      body: 'Ai nhập, ai lấy dùng, bao nhiêu, lúc nào. Dùng để đối chiếu khi vật tư hao nhanh bất thường.',
+      side: 'top',
+    },
+  ],
+};
+
 const cash: TourDef = {
   id: 'cash',
   title: 'Thu chi và kiểm két',
@@ -356,18 +422,19 @@ const appearance: TourDef = {
 };
 
 // Chưa có tour "Có gì mới": 0.1.0 là bản đầu tiên. Bản sau thêm TourDef với whatsNewVersion (xem docs/onboarding.md).
-export const TOURS: TourDef[] = [welcome, shop, services, staff, receive, work, tickets, cards, cash, reports, payroll, appearance];
+export const TOURS: TourDef[] = [welcome, shop, services, staff, receive, work, tickets, customers, cards, supplies, cash, reports, payroll, appearance];
 
 /**
  * Hành trình đầy đủ theo đường đi của một chiếc xe trong tiệm rửa: cài đặt tiệm → gói dịch vụ, khoang → nhân viên
- * → nhận xe → hàng chờ, làm dịch vụ → phiếu xe (giao xe, thu tiền) → thẻ rửa → thu chi → báo cáo → tiền công.
+ * → nhận xe → hàng chờ, làm dịch vụ → phiếu xe (giao xe, thu tiền) → khách hàng → thẻ rửa → vật tư → thu chi → báo cáo
+ * → tiền công.
  * Màn người dùng không có quyền thì tự bỏ qua (thợ rửa: Tổng quan → Hàng chờ xe → Tiền công).
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt tiệm, bảng giá, nhân viên tới nhận xe, rửa, giao xe thu tiền và xem báo cáo.',
-  tourIds: ['welcome', 'shop', 'services', 'staff', 'receive', 'work', 'tickets', 'cards', 'cash', 'reports', 'payroll'],
+  tourIds: ['welcome', 'shop', 'services', 'staff', 'receive', 'work', 'tickets', 'customers', 'cards', 'supplies', 'cash', 'reports', 'payroll'],
   autoStartRoles: ['owner'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];

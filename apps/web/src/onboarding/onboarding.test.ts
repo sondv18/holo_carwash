@@ -114,11 +114,11 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
     expect(ids(viewer('washer')).sort()).toEqual(['appearance', 'payroll', 'welcome', 'work'].sort());
   });
   it('thu ngân: nhận xe, hàng chờ, phiếu xe, thẻ rửa; không thu chi, báo cáo', () => {
-    expect(ids(viewer('cashier')).sort()).toEqual(['appearance', 'cards', 'payroll', 'receive', 'tickets', 'welcome', 'work'].sort());
+    expect(ids(viewer('cashier')).sort()).toEqual(['appearance', 'cards', 'customers', 'payroll', 'receive', 'supplies', 'tickets', 'welcome', 'work'].sort());
   });
   it('quản lý không thấy tour cần quyền cài đặt tiệm, gói dịch vụ, tài khoản', () => {
     const m = ids(viewer('manager'));
-    expect(m).toEqual(expect.arrayContaining(['receive', 'work', 'tickets', 'cards', 'cash', 'reports', 'payroll']));
+    expect(m).toEqual(expect.arrayContaining(['receive', 'work', 'tickets', 'customers', 'cards', 'supplies', 'cash', 'reports', 'payroll']));
     expect(m).not.toContain('shop');
     expect(m).not.toContain('services');
     expect(m).not.toContain('staff');
@@ -166,9 +166,9 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
   const tour = (id: string) => TOURS.find((x) => x.id === id)!;
 
   it('thứ tự nghiệp vụ tiệm rửa xe; màn không có quyền bị bỏ qua', () => {
-    expect(ids(viewer('owner'))).toEqual(['welcome', 'shop', 'services', 'staff', 'receive', 'work', 'tickets', 'cards', 'cash', 'reports', 'payroll']);
-    expect(ids(viewer('manager'))).toEqual(['welcome', 'receive', 'work', 'tickets', 'cards', 'cash', 'reports', 'payroll']);
-    expect(ids(viewer('cashier'))).toEqual(['welcome', 'receive', 'work', 'tickets', 'cards', 'payroll']);
+    expect(ids(viewer('owner'))).toEqual(['welcome', 'shop', 'services', 'staff', 'receive', 'work', 'tickets', 'customers', 'cards', 'supplies', 'cash', 'reports', 'payroll']);
+    expect(ids(viewer('manager'))).toEqual(['welcome', 'receive', 'work', 'tickets', 'customers', 'cards', 'supplies', 'cash', 'reports', 'payroll']);
+    expect(ids(viewer('cashier'))).toEqual(['welcome', 'receive', 'work', 'tickets', 'customers', 'cards', 'supplies', 'payroll']);
     expect(ids(viewer('washer'))).toEqual(['welcome', 'work', 'payroll']);
     expect(journeySegments({ id: 'x', title: '', summary: '', tourIds: ['khong-co', 'work'] }, TOURS, viewer('washer')).map((x) => x.id)).toEqual(['work']);
   });
@@ -190,9 +190,11 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
     expect(segmentForRoute(segs, '/queue')).toBe(4);
     expect(segmentForRoute(segs, '/tickets')).toBe(6);
     expect(segmentForRoute(segs, '/tickets/abc')).toBe(6);
-    expect(segmentForRoute(segs, '/cards')).toBe(7);
-    expect(segmentForRoute(segs, '/payroll')).toBe(10);
-    expect(segmentForRoute(segs, '/customers')).toBe(-1);
+    expect(segmentForRoute(segs, '/customers')).toBe(7);
+    expect(segmentForRoute(segs, '/cards')).toBe(8);
+    expect(segmentForRoute(segs, '/supplies')).toBe(9);
+    expect(segmentForRoute(segs, '/payroll')).toBe(12);
+    expect(segmentForRoute(segs, '/guide')).toBe(-1);
     const washer = journeySegments(FULL_JOURNEY, TOURS, viewer('washer'));
     expect(segmentForRoute(washer, '/queue')).toBe(1);
     expect(segmentForRoute(washer, '/payroll')).toBe(2);

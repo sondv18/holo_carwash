@@ -34,12 +34,12 @@ export default function Customers() {
         title={t('Khách hàng')}
         subtitle={t('Không bắt buộc trên phiếu. Gắn khách để biết khách quen, lần đến gần nhất và tổng chi tiêu.')}
         actions={
-          <Button onClick={() => setOpen('new')}>
+          <Button data-tour="customers-add" onClick={() => setOpen('new')}>
             <Plus size={16} /> {t('Thêm khách')}
           </Button>
         }
       />
-      <div className="relative mb-4 max-w-md">
+      <div data-tour="customers-search" className="relative mb-4 max-w-md">
         <Search size={16} className="absolute left-3 top-3 text-slate-400" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Tìm số điện thoại hoặc tên')} className="pl-9" inputMode="search" />
       </div>
@@ -49,7 +49,7 @@ export default function Customers() {
         ) : list.data.length === 0 ? (
           <Empty icon={<UserRound size={32} />} title={q ? t('Không tìm thấy khách') : t('Chưa có khách hàng')} />
         ) : (
-          <div className="overflow-x-auto">
+          <div data-tour="customers-list" className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-slate-500">
                 <tr>

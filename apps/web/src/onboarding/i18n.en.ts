@@ -173,6 +173,32 @@ const en: Record<string, string> = {
   'Hướng dẫn theo từng màn': 'Guides by screen',
   'Xem lại một màn riêng lẻ.': 'Replay a single screen.',
   'Chạy liền mạch qua {n} màn; màn tài khoản của bạn không dùng sẽ tự bỏ qua.': 'Runs through {n} screens in one go; screens your account cannot use are skipped.',
+  // Khách hàng
+  'Khách hàng': 'Customers',
+  'Tìm khách quen, ghi chú xe và thói quen, lịch sử phiếu, tổng chi tiêu.': 'Find regulars, notes on cars and habits, ticket history, total spend.',
+  'Tìm khách': 'Find a customer',
+  'Gõ số điện thoại hoặc tên để tìm khách quen. Gắn khách vào phiếu là không bắt buộc, nhưng có khách thì biết được số lần đến và tổng chi tiêu.':
+    'Type a phone number or name to find a regular. Linking a customer to a ticket is optional, but it tells you how often they come and how much they spend.',
+  'Thêm khách': 'Add customer',
+  'Nhập số điện thoại, tên và ghi chú như xe hay để đồ trong cốp, thích phủ bóng, gọi trước khi giao. Lúc nhận xe cũng thêm nhanh được ngay trên phiếu.':
+    'Enter the phone number, name and notes such as keeps things in the trunk, likes a polish, call before hand-over. You can also add one quickly on the ticket at check-in.',
+  'Danh sách khách': 'Customer list',
+  'Số lần đến, tổng chi tiêu và lần gần nhất của từng khách. Bấm một dòng để xem lịch sử phiếu: biển số, gói đã làm, thợ làm, số tiền.':
+    'Visits, total spend and last visit for each customer. Click a row for the ticket history: plate, packages, washers and amount.',
+  // Vật tư
+  'Hóa chất, vật tư': 'Chemicals and supplies',
+  'Vật tư': 'Supplies',
+  'Tồn kho nước rửa, dung dịch, khăn; nhập kho, xuất dùng, kiểm kê, cảnh báo sắp hết.': 'Stock of shampoo, chemicals and towels; receiving, usage, stock counts, low-stock alerts.',
+  'Tồn kho vật tư': 'Supply stock',
+  'Mỗi dòng là một loại hóa chất hoặc vật tư: số tồn, mức tối thiểu, giá nhập gần nhất. Tồn xuống dưới mức tối thiểu thì hiện nhãn Sắp hết và dòng cảnh báo ở đầu màn.':
+    'Each row is one chemical or supply: stock, minimum level, last purchase price. When stock drops below the minimum it is tagged Low and a warning shows at the top.',
+  'Thêm vật tư': 'Add supply',
+  'Khai tên, đơn vị (lít, chai, cái) và mức tối thiểu để được nhắc nhập thêm trước khi hết.': 'Enter the name, unit (litre, bottle, piece) and minimum level so you are reminded to restock before running out.',
+  'Nhập, xuất dùng, kiểm kê': 'Receive, use, count',
+  'Nút trên từng dòng. Nhập kho: số lượng, đơn giá, có thể ghi luôn phiếu chi tiền mặt vào sổ quỹ. Xuất dùng: lượng lấy ra dùng trong ca. Kiểm kê: số đếm thực tế, bắt buộc ghi lý do. Nhập và kiểm kê cần quyền quản lý vật tư.':
+    'Buttons on each row. Receive: quantity and unit cost, optionally recording a cash payment in the cash book. Use: the amount taken for the shift. Count: the actual counted stock, with a required reason. Receiving and counting need the manage-supplies permission.',
+  'Nhập xuất gần đây': 'Recent movements',
+  'Ai nhập, ai lấy dùng, bao nhiêu, lúc nào. Dùng để đối chiếu khi vật tư hao nhanh bất thường.': 'Who received or used what, how much and when. Useful to check when supplies run down unusually fast.',
 };
 
 export default en;

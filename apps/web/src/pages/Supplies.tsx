@@ -26,7 +26,7 @@ export default function Supplies() {
         subtitle={t('Nước rửa, dung dịch phủ bóng, khăn, bàn chải… Nhập kho, xuất dùng theo ca, kiểm kê.')}
         actions={
           can('supply.manage') && (
-            <Button onClick={() => setEdit('new')}>
+            <Button data-tour="supplies-add" onClick={() => setEdit('new')}>
               <Plus size={16} /> {t('Thêm vật tư')}
             </Button>
           )
@@ -37,86 +37,90 @@ export default function Supplies() {
           <AlertTriangle size={16} /> {t('Sắp hết: {list}', { list: low.map((s) => s.name).join(', ') })}
         </div>
       )}
-      {!list.data ? (
-        <Loading />
-      ) : list.data.length === 0 ? (
-        <Empty icon={<FlaskConical size={32} />} title={t('Chưa có vật tư')} />
-      ) : (
-        <Card>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-slate-500">
-                <tr>
-                  <th className="py-1 pr-3">{t('Tên')}</th>
-                  <th className="pr-3 text-right">{t('Tồn')}</th>
-                  <th className="pr-3 text-right">{t('Tối thiểu')}</th>
-                  <th className="pr-3 text-right">{t('Giá nhập gần nhất')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {list.data.map((s) => (
-                  <tr key={s.id} className={s.active ? '' : 'text-slate-400'}>
-                    <td className="py-2 pr-3 font-medium">
-                      {s.name} {s.low && <Badge color="amber">{t('Sắp hết')}</Badge>}
-                    </td>
-                    <td className="pr-3 text-right font-semibold">
-                      {fmtNum(s.stock)} {s.unit}
-                    </td>
-                    <td className="pr-3 text-right">{fmtNum(s.minStock)}</td>
-                    <td className="pr-3 text-right">{s.lastCost ? fmtVnd(s.lastCost) : ''}</td>
-                    <td className="whitespace-nowrap text-right">
-                      {s.active && (
-                        <>
-                          {can('supply.manage') && (
-                            <Button size="xs" variant="outline" onClick={() => setMove({ s, kind: 'in' })}>
-                              {t('Nhập')}
-                            </Button>
-                          )}{' '}
-                          <Button size="xs" variant="outline" onClick={() => setMove({ s, kind: 'out' })}>
-                            {t('Xuất dùng')}
-                          </Button>{' '}
-                          {can('supply.manage') && (
-                            <Button size="xs" variant="ghost" onClick={() => setMove({ s, kind: 'adjust' })}>
-                              {t('Kiểm kê')}
-                            </Button>
-                          )}
-                        </>
-                      )}
-                      {can('supply.manage') && (
-                        <Button size="xs" variant="ghost" onClick={() => setEdit(s)} aria-label={t('Sửa')}>
-                          <Pencil size={14} />
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-      <Card title={t('Nhập xuất gần đây')} className="mt-4">
-        {!moves.data ? (
+      <div data-tour="supplies-list">
+        {!list.data ? (
           <Loading />
-        ) : moves.data.length === 0 ? (
-          <p className="text-sm text-slate-400">{t('Chưa có.')}</p>
+        ) : list.data.length === 0 ? (
+          <Empty icon={<FlaskConical size={32} />} title={t('Chưa có vật tư')} />
         ) : (
-          <ul className="divide-y divide-slate-100 text-sm">
-            {moves.data.slice(0, 50).map((m) => (
-              <li key={m.id} className="flex gap-3 py-1.5">
-                <span className="w-32 shrink-0 text-xs text-slate-500">{fmtDateTime(m.createdAt)}</span>
-                <Badge color={m.kind === 'in' ? 'emerald' : m.kind === 'out' ? 'blue' : 'violet'}>{t(KIND_LABEL[m.kind])}</Badge>
-                <span className="flex-1">
-                  {m.supplyName} <b>{m.qty > 0 ? `+${fmtNum(m.qty)}` : fmtNum(m.qty)}</b>
-                  {m.note && <span className="text-slate-500"> · {m.note}</span>}
-                </span>
-                <span className="text-xs text-slate-500">{m.userName}</span>
-              </li>
-            ))}
-          </ul>
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-slate-500">
+                  <tr>
+                    <th className="py-1 pr-3">{t('Tên')}</th>
+                    <th className="pr-3 text-right">{t('Tồn')}</th>
+                    <th className="pr-3 text-right">{t('Tối thiểu')}</th>
+                    <th className="pr-3 text-right">{t('Giá nhập gần nhất')}</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {list.data.map((s) => (
+                    <tr key={s.id} className={s.active ? '' : 'text-slate-400'}>
+                      <td className="py-2 pr-3 font-medium">
+                        {s.name} {s.low && <Badge color="amber">{t('Sắp hết')}</Badge>}
+                      </td>
+                      <td className="pr-3 text-right font-semibold">
+                        {fmtNum(s.stock)} {s.unit}
+                      </td>
+                      <td className="pr-3 text-right">{fmtNum(s.minStock)}</td>
+                      <td className="pr-3 text-right">{s.lastCost ? fmtVnd(s.lastCost) : ''}</td>
+                      <td className="whitespace-nowrap text-right">
+                        {s.active && (
+                          <>
+                            {can('supply.manage') && (
+                              <Button size="xs" variant="outline" onClick={() => setMove({ s, kind: 'in' })}>
+                                {t('Nhập')}
+                              </Button>
+                            )}{' '}
+                            <Button size="xs" variant="outline" onClick={() => setMove({ s, kind: 'out' })}>
+                              {t('Xuất dùng')}
+                            </Button>{' '}
+                            {can('supply.manage') && (
+                              <Button size="xs" variant="ghost" onClick={() => setMove({ s, kind: 'adjust' })}>
+                                {t('Kiểm kê')}
+                              </Button>
+                            )}
+                          </>
+                        )}
+                        {can('supply.manage') && (
+                          <Button size="xs" variant="ghost" onClick={() => setEdit(s)} aria-label={t('Sửa')}>
+                            <Pencil size={14} />
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         )}
-      </Card>
+      </div>
+      <div data-tour="supplies-moves" className="mt-4">
+        <Card title={t('Nhập xuất gần đây')}>
+          {!moves.data ? (
+            <Loading />
+          ) : moves.data.length === 0 ? (
+            <p className="text-sm text-slate-400">{t('Chưa có.')}</p>
+          ) : (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {moves.data.slice(0, 50).map((m) => (
+                <li key={m.id} className="flex gap-3 py-1.5">
+                  <span className="w-32 shrink-0 text-xs text-slate-500">{fmtDateTime(m.createdAt)}</span>
+                  <Badge color={m.kind === 'in' ? 'emerald' : m.kind === 'out' ? 'blue' : 'violet'}>{t(KIND_LABEL[m.kind])}</Badge>
+                  <span className="flex-1">
+                    {m.supplyName} <b>{m.qty > 0 ? `+${fmtNum(m.qty)}` : fmtNum(m.qty)}</b>
+                    {m.note && <span className="text-slate-500"> · {m.note}</span>}
+                  </span>
+                  <span className="text-xs text-slate-500">{m.userName}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
       {edit && <EditDialog s={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
       {move && <MoveDialog s={move.s} kind={move.kind} onClose={() => setMove(null)} />}
     </div>
