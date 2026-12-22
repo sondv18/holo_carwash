@@ -57,6 +57,7 @@ import * as customers from '../app/customers.ts';
 import * as cash from '../app/cash.ts';
 import * as payroll from '../app/payroll.ts';
 import * as reports from '../app/reports.ts';
+import * as ordersExcel from '../app/ordersExcel.ts';
 import * as cards from '../app/cards.ts';
 import * as supplies from '../app/supplies.ts';
 import { reqLang, SESSION_COOKIE } from './app.ts';
@@ -329,6 +330,23 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
   app.get(`${P}/payroll/export`, async (req, reply) => {
     const r = Range(req.query);
     return xlsx(reply, `tien-cong_${r.from}_${r.to}.xlsx`, await reports.payrollXlsx(ctx, actorOf(req), r.from, r.to, reqLang(req)));
+  });
+
+  // ---------- sao lưu: Excel đơn hàng hằng ngày (cùng quyền cài đặt)
+  app.get(`${P}/admin/orders-excel`, async (req) => ordersExcel.listOrdersExcel(ctx, actorOf(req)));
+  app.put(`${P}/admin/orders-excel`, async (req) => {
+    const a = actorOf(req);
+    ordersExcel.setOrdersExcelEnabled(ctx, a, z.object({ enabled: z.boolean() }).parse(req.body).enabled);
+    return ordersExcel.listOrdersExcel(ctx, a);
+  });
+  app.get(`${P}/admin/orders-excel/:name/download`, async (req, reply) => {
+    const name = z.object({ name: z.string().max(100) }).parse(req.params).name;
+    const buf = ordersExcel.readOrdersExcel(ctx, actorOf(req), name);
+    reply
+      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .header('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`)
+      .header('Cache-Control', 'no-store');
+    return buf;
   });
 
   // ---------- cập nhật tức thời cho các màn hình đang mở (danh sách thợ trong ca, TV, danh sách phiếu)
