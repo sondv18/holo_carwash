@@ -141,7 +141,10 @@ export function TeamDialog({ tk, mode, onClose, onDone }: { tk: TicketDto; mode:
         </section>
         {team.length > 1 && (
           <section className="rounded-lg bg-slate-50 p-3">
-            <Switch checked={useShares} onChange={setUseShares} label={t('Chia tiền công theo tỷ lệ (mặc định chia đều)')} />
+            <label className="flex items-center gap-2 text-sm">
+              <Switch checked={useShares} onChange={setUseShares} label={t('Chia tiền công theo tỷ lệ (mặc định chia đều)')} />
+              <span>{t('Chia tiền công theo tỷ lệ (mặc định chia đều)')}</span>
+            </label>
             {useShares && (
               <div className="mt-2 space-y-2">
                 {team.map((id) => (

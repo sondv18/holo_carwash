@@ -176,7 +176,10 @@ function EditDialog({ s, onClose }: { s: SupplyDto | null; onClose: () => void }
             <Input type="number" min={0} value={minStock} onChange={(e) => setMinStock(Math.max(0, Number(e.target.value) || 0))} />
           </Field>
         </div>
-        <Switch checked={active} onChange={setActive} label={t('Đang dùng')} />
+        <label className="flex items-center gap-2 text-sm">
+          <Switch checked={active} onChange={setActive} label={t('Đang dùng')} />
+          <span>{t('Đang dùng')}</span>
+        </label>
       </div>
     </Modal>
   );
@@ -230,7 +233,10 @@ function MoveDialog({ s, kind, onClose }: { s: SupplyDto; kind: SupplyMoveKind; 
             <Field label={t('Đơn giá nhập (đồng)')} hint={unitCost && qty ? t('Thành tiền {n}', { n: fmtVnd(unitCost * qty) }) : undefined}>
               <Input type="number" min={0} step={1000} value={unitCost || ''} onChange={(e) => setUnitCost(Math.max(0, Number(e.target.value) || 0))} />
             </Field>
-            <Switch checked={recordExpense} onChange={setRecordExpense} label={t('Ghi phiếu chi Vật tư vào sổ quỹ (trả tiền mặt)')} />
+            <label className="flex items-center gap-2 text-sm">
+              <Switch checked={recordExpense} onChange={setRecordExpense} label={t('Ghi phiếu chi Vật tư vào sổ quỹ (trả tiền mặt)')} />
+              <span>{t('Ghi phiếu chi Vật tư vào sổ quỹ (trả tiền mặt)')}</span>
+            </label>
           </>
         )}
         <Field label={kind === 'adjust' ? t('Lý do kiểm kê (bắt buộc)') : t('Ghi chú')}>

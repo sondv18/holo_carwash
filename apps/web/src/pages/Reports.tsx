@@ -7,7 +7,7 @@ import { Download, Printer } from 'lucide-react';
 import { PAY_METHOD_LABELS, PAY_METHODS, VEHICLE_TYPE_LABELS, type ReportDto } from '@carwash/shared';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
-import { fmtNum, fmtVnd } from '../lib/format.ts';
+import { fmtDate, fmtNum, fmtVnd } from '../lib/format.ts';
 import { toast } from '../lib/store.ts';
 import { PeriodPicker, presets, type Period } from '../components/PeriodPicker.tsx';
 import { Button, Card, Loading, cx } from '../components/ui.tsx';
@@ -33,7 +33,7 @@ export function ReportSection() {
         </div>
       </div>
       <div className="mb-3 hidden text-sm print:block">
-        {p.from} → {p.to}
+        {fmtDate(p.from)} → {fmtDate(p.to)}
       </div>
       {/* Khung data-tour có ngay từ lúc vào màn: bấm ❓ khi số liệu đang tải không làm mất bước của tour */}
       <div data-tour="reports-stats" className="mb-4">
