@@ -704,7 +704,7 @@ export function deliver(ctx: AppContext, actor: Actor, id: string, i: z.infer<ty
     const due = total - cardAmount + tipTotal;
     const pays = i.payments.filter((p) => p.amount > 0);
     const paid = pays.reduce((a, p) => a + p.amount, 0);
-    if (paid !== due) throw badRequest(`Tiền thanh toán phải bằng ${due} đồng`);
+    if (paid !== due) throw badRequest(`Tiền thanh toán phải bằng ${due.toLocaleString('vi-VN')} đồng`);
     // Tiền công nhóm thợ (BR-50, BR-51, BR-52)
     const team = ctx.db.all<Row>('SELECT * FROM ticket_team WHERE ticket_id = ? ORDER BY sort', id);
     if (!team.length) throw badRequest('Phiếu chưa có thợ làm');
