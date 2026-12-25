@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Carwash - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.8 /DSRCDIR=..\release\CarwashHoloAI /DOUTFILE=..\release\CarwashHoloAI-0.1.8-Setup.exe CarwashHoloAI.nsi
+; Build: makensis /DVERSION=0.1.9 /DSRCDIR=..\release\CarwashHoloAI /DOUTFILE=..\release\CarwashHoloAI-0.1.9-Setup.exe CarwashHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
