@@ -62,6 +62,7 @@ import * as ordersExcel from '../app/ordersExcel.ts';
 import * as cards from '../app/cards.ts';
 import * as supplies from '../app/supplies.ts';
 import { checkForUpdate } from '../app/updateCheck.ts';
+import { EXIT_INSTALL_UPDATE, prepareInstall, startUpdate, updateState } from '../app/selfUpdate.ts';
 import { reqLang, SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup } from '../core/backup.ts';
 
@@ -73,6 +74,22 @@ const Id = z.object({ id: z.string().min(1).max(64) });
 const Day = z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() });
 
 export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Promise<void> {
+  /** Đóng máy chủ sau khi trả lời xong; launcher đọc mã thoát để biết việc tiếp theo. */
+  const exitSoon = (code: number) => {
+    if (ctx.opts.exit) return ctx.opts.exit(code);
+    setTimeout(() => {
+      app.close().finally(() => {
+        ctx.db.close();
+        process.exit(code);
+      });
+    }, 100);
+  };
+  /** Máy khác trong mạng LAN không được đóng phần mềm và mở bộ cài trên máy này. */
+  const onThisPc = (req: FastifyRequest) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip);
+  const ownerHere = (req: FastifyRequest) => {
+    if (actorOf(req).role !== 'owner') throw forbidden();
+    if (!onThisPc(req)) throw forbidden('Chỉ cập nhật được trên chính máy cài phần mềm');
+  };
   const P = '/api/v1';
   const xlsx = (reply: FastifyReply, name: string, buf: Buffer) =>
     reply
@@ -107,20 +124,32 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
       }
     }
     reply.send({ ok: true });
-    setTimeout(() => {
-      app.close().finally(() => {
-        ctx.db.close();
-        process.exit(0);
-      });
-    }, 100);
+    exitSoon(0);
     return reply;
   });
   // Mở trang hiện tại trong trình duyệt mặc định (Chrome, Edge…) của máy đang chạy máy chủ.
   // Chỉ bản chạy trên máy, và chỉ khi yêu cầu đến từ chính máy đó (không cho máy khác trong LAN mở trình duyệt ở đây).
   // Có bản phát hành mới hơn không (chỉ báo, không tự tải).
+  // Cập nhật ngay (bản cài Windows): tải, sao lưu, rồi thoát để launcher mở bộ cài
+  app.post(`${P}/system/update/start`, async (req) => {
+    ownerHere(req);
+    return startUpdate(ctx);
+  });
+  app.get(`${P}/system/update/status`, async (req) => {
+    ownerHere(req);
+    return updateState(ctx);
+  });
+  app.post(`${P}/system/update/install`, async (req, reply) => {
+    ownerHere(req);
+    const r = await prepareInstall(ctx, actorOf(req));
+    reply.send({ ok: true, ...r });
+    exitSoon(EXIT_INSTALL_UPDATE);
+    return reply;
+  });
   app.get(`${P}/system/update-check`, async (req) => {
     actorOf(req);
-    return checkForUpdate(ctx);
+    const u = await checkForUpdate(ctx);
+    return onThisPc(req) ? u : { ...u, canInstall: false };
   });
   app.post(`${P}/system/open-browser`, async (req) => {
     if (ctx.isServer) throw forbidden('Chức năng này chỉ dùng khi chạy trên một máy');
